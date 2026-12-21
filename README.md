@@ -98,7 +98,7 @@ The `Mobile builds` GitHub Actions workflow runs on pushes to `mobile-android-io
 
 After the Android checks and build succeed, the workflow on `mobile-android-ios` uploads the APK to the designated Firebase tester. This requires the Firebase identity and tester setup described in [Android test distribution](docs/android-test-distribution.md). The iOS job builds an unsigned simulator app. These builds do not replace device testing or App Store signing.
 
-Cooking timers schedule local device alerts on mobile. Notification and exact-alarm permissions can affect delivery; verify them on the target devices. The browser-based voice command components are not used in the active cooking screens. Native voice commands still need device testing, while spoken step playback remains available.
+Cooking timers schedule local device alerts on mobile. Notification and exact-alarm permissions can affect delivery; verify them on the target devices. Android cooking screens offer two-minute English voice sessions between narrated steps. Test recognition, noise, interruptions and microphone permissions on a physical device.
 
 ## 🤝 Contributing
 

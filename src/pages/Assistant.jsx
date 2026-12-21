@@ -1,3 +1,4 @@
+import { CookingVoice } from "../components/CookingVoice";
 import { readLocalCookingNotes, writeLocalCookingNotes } from '../utils/localRecipeNotes';
 import { RecipeNotes } from '../components/RecipeNotes';
 import { readCookingSession, writeCookingSession, clearCookingSession } from '../utils/cookingSession';
@@ -540,6 +541,13 @@ export default function Assistant() {
           </div>
         )}
 
+        {ingredientsComplete && !finished && steps[currentStepIndex] && (
+          <CookingVoice tts={ttsService} next={handleNavigateNext} back={handleNavigateBack}
+            repeat={handleRepeat} busy={remaining > 0}
+            timer={steps[currentStepIndex].time > 0
+              ? () => handleStartTimerForStep(currentStepIndex)(steps[currentStepIndex].time)
+              : null} />
+        )}
         {/* Recipe Steps */}
         <div className="space-y-3 w-full max-w-md">
           {ingredientsComplete && steps.map((step, index) => (

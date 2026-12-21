@@ -35,7 +35,10 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+    </queries>
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
