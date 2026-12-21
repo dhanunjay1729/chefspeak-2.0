@@ -52,19 +52,20 @@ jobs:
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           test -n "$ANDROID_DEBUG_KEYSTORE_BASE64"
-          install -d -m 700 "$HOME/.android"
-          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-          chmod 600 "$HOME/.android/debug.keystore"
+          umask 077
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/chef.keystore"
+          chmod 600 "$RUNNER_TEMP/chef.keystore"
       - name: Build Android debug APK
         working-directory: android
         run: >-
           ./gradlew assembleDebug --no-daemon --console=plain
+          -PtestKeystorePath="$RUNNER_TEMP/chef.keystore"
           -PmobileVersionCode="$((1000 + GITHUB_RUN_NUMBER))"
           -PmobileVersionName="1.0.${GITHUB_RUN_NUMBER}"
       - name: Verify installed app signing identity
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk |
-            grep -Fi 'certificate SHA-256 digest: dc27814829da00d6a1db0edb602d3dd1df0357d976ff6ee0f987cad62b266bd1'
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -Fi 'certificate SHA-256 digest: dc27814829da00d6a1db0edb602d3dd1df0357d976ff6ee0f987cad62b266bd1' "$RUNNER_TEMP/cert.txt"
       - name: Install Firebase CLI
         run: npm install --global firebase-tools@15.35.0
       - name: Authenticate Firebase upload identity
