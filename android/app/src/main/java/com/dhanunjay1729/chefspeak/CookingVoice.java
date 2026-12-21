@@ -17,6 +17,19 @@ public class CookingVoice extends Plugin {
     private SpeechRecognizer recognizer;
     private PluginCall pending;
     private boolean paused;
+    private boolean ownsScreenFlag;
+
+    private void keepAwake(boolean enabled) {
+        var window = getActivity().getWindow();
+        int flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if (enabled && (window.getAttributes().flags & flag) == 0) {
+            window.addFlags(flag);
+            ownsScreenFlag = true;
+        } else if (!enabled && ownsScreenFlag) {
+            window.clearFlags(flag);
+            ownsScreenFlag = false;
+        }
+    }
 
     @PluginMethod
     public void listen(PluginCall call) {
@@ -26,6 +39,7 @@ public class CookingVoice extends Plugin {
                 call.reject("Voice input unavailable");
                 return;
             }
+            keepAwake(true);
             pending = call;
             try {
                 recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
@@ -55,14 +69,15 @@ public class CookingVoice extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         getActivity().runOnUiThread(() -> {
+            keepAwake(false);
             finish(pending, null);
             call.resolve();
         });
     }
 
     @Override protected void handleOnResume() { paused = false; }
-    @Override protected void handleOnPause() { paused = true; finish(pending, null); }
-    @Override protected void handleOnDestroy() { finish(pending, null); }
+    @Override protected void handleOnPause() { paused = true; keepAwake(false); finish(pending, null); }
+    @Override protected void handleOnDestroy() { keepAwake(false); finish(pending, null); }
 
     private class Listener implements RecognitionListener {
         private final PluginCall call;

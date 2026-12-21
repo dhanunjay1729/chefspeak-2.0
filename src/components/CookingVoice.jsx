@@ -19,7 +19,6 @@ export function CookingVoice({ tts, next, back, repeat, timer, busy }) {
       if (!active) return;
       active = false;
       clearTimeout(retry);
-      clearTimeout(limit);
       document.removeEventListener('visibilitychange', hidden);
       void voice.stop();
       if (reason) {
@@ -30,7 +29,6 @@ export function CookingVoice({ tts, next, back, repeat, timer, busy }) {
     function hidden() {
       if (document.hidden) stop('Voice off');
     }
-    const limit = setTimeout(() => stop('Voice session ended'), 120000);
     document.addEventListener('visibilitychange', hidden);
     async function listen() {
       if (!active) return;
@@ -88,10 +86,10 @@ export function CookingVoice({ tts, next, back, repeat, timer, busy }) {
   return <div className="mb-3 text-sm">
     <button type="button" aria-pressed={enabled} onClick={toggle}
       className="rounded-full bg-emerald-700 px-4 py-2 font-medium text-white">
-      {enabled ? 'Stop listening' : 'Enable voice · 2 min'}
+      {enabled ? 'Stop listening' : 'Enable voice'}
     </button>
     <span className="ml-2" role="status">{message}</span>
     <p className="mt-2">Say “next”, “previous”, “repeat”, “start timer” or “stop listening” between steps.</p>
-    {!enabled && <p>Android speech recognition may send audio to its provider.</p>}
+    {!enabled && <p>Voice mode keeps the screen awake. Android speech recognition may send audio to its provider.</p>}
   </div>;
 }
