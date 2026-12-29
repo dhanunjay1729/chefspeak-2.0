@@ -2,7 +2,7 @@ name: Mobile builds
 
 on:
   push:
-    branches: [mobile-android-ios]
+    branches: [main, mobile-android-ios]
   workflow_dispatch:
 
 concurrency:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   android:
-    if: github.ref == 'refs/heads/mobile-android-ios'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/mobile-android-ios'
     permissions:
       contents: read
       id-token: write
@@ -67,14 +67,17 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | tee "$RUNNER_TEMP/cert.txt"
           grep -Fi 'certificate SHA-256 digest: dc27814829da00d6a1db0edb602d3dd1df0357d976ff6ee0f987cad62b266bd1' "$RUNNER_TEMP/cert.txt"
       - name: Install Firebase CLI
+        if: github.ref == 'refs/heads/main'
         run: npm install --global firebase-tools@15.35.0
       - name: Authenticate Firebase upload identity
+        if: github.ref == 'refs/heads/main'
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.FIREBASE_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.FIREBASE_DISTRIBUTION_SERVICE_ACCOUNT }}
           project_id: chefspeak-599e8
       - name: Distribute Android test build
+        if: github.ref == 'refs/heads/main'
         env:
           TESTER: ${{ secrets.FIREBASE_ANDROID_TESTER }}
           FIREBASE_CLI_DISABLE_UPDATE_CHECK: '1'

@@ -19,13 +19,13 @@ Configure these before pushing the workflow changes:
 - Keep the existing `MOBILE_ENV_LOCAL`, `ANDROID_GOOGLE_SERVICES_JSON`, and `IOS_GOOGLE_SERVICE_INFO_PLIST` repository secrets.
 - Store the persistent Android debug keystore as the encrypted repository secret `ANDROID_DEBUG_KEYSTORE_BASE64`. Keep the key out of Git. The workflow restores it into a temporary file explicitly selected by Gradle. The current test key's SHA-1 is `B2:8F:A1:44:4A:66:04:E0:67:42:7F:66:A2:06:6D:76:A9:24:60:8E`; the Firebase Android Google sign-in configuration must match it. This is a development key, not a Play release key.
 - Create a dedicated upload service account with the `roles/firebaseappdistro.admin` role in this project.
-- Configure Google Cloud Workload Identity Federation for GitHub Actions. Restrict the provider to repository ID `1024886626`, owner ID `155648264`, ref `refs/heads/mobile-android-ios`, and workflow `dhanunjay1729/chefspeak-2.0/.github/workflows/mobile-build.yml@refs/heads/mobile-android-ios`. Grant that repository principal `roles/iam.workloadIdentityUser` on the upload service account.
+- Configure Google Cloud Workload Identity Federation for GitHub Actions. Restrict the provider to repository ID `1024886626`, owner ID `155648264`, ref `refs/heads/main`, and workflow `dhanunjay1729/chefspeak-2.0/.github/workflows/mobile-build.yml@refs/heads/main`. Grant that repository principal `roles/iam.workloadIdentityUser` on the upload service account.
 - Set repository variables `FIREBASE_WORKLOAD_IDENTITY_PROVIDER` to the provider resource name and `FIREBASE_DISTRIBUTION_SERVICE_ACCOUNT` to the service account email. These identifiers are not secret keys. Authentication uses short-lived credentials; do not store a personal Firebase token or service account private key.
 - Store the intended Google account email in the encrypted repository secret `FIREBASE_ANDROID_TESTER`. Firebase emails that tester directly.
 
 ## Build and release
 
-Push a reviewed change to `mobile-android-ios`, or manually run `Mobile builds` on that branch. Android tests, dashboard browser checks, web/native sync, and APK compilation run before upload. The iOS simulator job runs independently. Failed Android checks prevent distribution.
+Push a reviewed change to `main`, or manually run `Mobile builds` on that branch. The retained `mobile-android-ios` branch builds without uploading to Firebase. Android tests, dashboard browser checks, web/native sync, and APK compilation run before upload. The iOS simulator job runs independently. Failed Android checks prevent distribution.
 
 CI uses version code `1000 + GITHUB_RUN_NUMBER` and version name `1.0.<run number>`. Keep this workflow's run sequence when moving the pipeline; Android rejects installation over a higher version code. For a local versioned build:
 
