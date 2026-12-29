@@ -18,6 +18,9 @@ backend/dist/
 .env
 .env.*.local
 google-tts-key.json
+gha-creds-*.json
+*.keystore
+*.jks
 
 # Environment variables
 .env

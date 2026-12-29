@@ -1,3 +1,4 @@
+import { CookingVoice } from "../components/CookingVoice";
 import { RecipeNotes } from '../components/RecipeNotes';
 import { readCookingSession, writeCookingSession, clearCookingSession } from '../utils/cookingSession';
 // src/pages/RecipeView.jsx
@@ -410,6 +411,13 @@ export default function RecipeView() {
           </div>
         )}
 
+        {!finished && steps[currentStepIndex] && (
+          <CookingVoice tts={ttsService} next={handleNavigateNext} back={handleNavigateBack}
+            repeat={handleRepeat} busy={remaining > 0}
+            timer={steps[currentStepIndex].time > 0
+              ? () => handleStartTimerForStep(currentStepIndex)(steps[currentStepIndex].time)
+              : null} />
+        )}
         {/* Recipe Steps */}
         <div className="space-y-4 w-full max-w-md pb-24">
           {steps.map((step, index) => (
